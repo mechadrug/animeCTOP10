@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的二次元女角色 TOP10</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --bg: #211c2b;
+    --bg-soft: #2b2636;
+    --text: #ffd7e8;
+    --muted: rgba(255, 215, 232, 0.68);
+    --caption: #fff7fb;
+    --caption-soft: rgba(255, 247, 251, 0.84);
+    --panel: rgba(255, 255, 255, 0.09);
+    --panel-border: rgba(255, 255, 255, 0.28);
+    --empty: rgba(255, 255, 255, 0.045);
+    --shadow: rgba(8, 6, 15, 0.34);
+    --line: #9fdbc3;
+  }
+
+  body[data-theme="light"] {
+    --bg: #eceef2;
+    --bg-soft: #f8f9fb;
+    --text: #102b52;
+    --muted: rgba(16, 43, 82, 0.64);
+    --caption: #0e284d;
+    --caption-soft: rgba(14, 40, 77, 0.78);
+    --panel: rgba(255, 255, 255, 0.62);
+    --panel-border: rgba(16, 43, 82, 0.18);
+    --empty: rgba(255, 255, 255, 0.5);
+    --shadow: rgba(71, 84, 110, 0.18);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { background: var(--bg); }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255, 199, 224, 0.18), transparent 34vw),
+      radial-gradient(circle at 84% 18%, rgba(159, 219, 195, 0.13), transparent 30vw),
+      linear-gradient(145deg, var(--bg), var(--bg-soft));
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  button, input { font: inherit; }
+
+  .theme-toggle {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 30;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: 0 12px 30px var(--shadow);
+    backdrop-filter: blur(14px);
+    transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+  }
+
+  .theme-toggle:hover { transform: translateY(-2px); box-shadow: 0 18px 36px var(--shadow); }
+
+  .page {
+    width: min(100%, 1180px);
+    margin: 0 auto;
+    padding: clamp(26px, 5vw, 54px) clamp(14px, 4vw, 28px) 44px;
+  }
+
+  .header {
+    padding-right: 56px;
+    margin-bottom: 22px;
+  }
+
+  .header h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: 0;
+    font-weight: 800;
+  }
+
+  .header p {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: clamp(0.92rem, 2vw, 1rem);
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 0 0 22px;
+  }
+
+  .export-btn {
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
+    padding: 10px 18px;
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: 0 10px 22px var(--shadow);
+    backdrop-filter: blur(14px);
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .export-btn:hover {
+    transform: translateY(-2px);
+    border-color: rgba(159, 219, 195, 0.72);
+  }
+
+  .rank-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(14px, 2.4vw, 22px);
+  }
+
+  .card-frame {
+    --edge: linear-gradient(135deg, rgba(255,255,255,0.28), rgba(255,255,255,0.08));
+    aspect-ratio: 9 / 16;
+    min-width: 0;
+    padding: 2px;
+    border-radius: 12px;
+    background: var(--edge);
+    box-shadow: 0 18px 42px var(--shadow);
+    position: relative;
+    transition: transform 0.32s ease, box-shadow 0.32s ease, filter 0.32s ease;
+  }
+
+  .card-frame:nth-child(1) { --edge: linear-gradient(135deg, #fff4aa, #f5b728 38%, #ffe9a6 62%, #c98212); }
+  .card-frame:nth-child(2) { --edge: linear-gradient(135deg, #ffffff, #aeb6c4 42%, #f6f7f9 64%, #7e8798); }
+  .card-frame:nth-child(3) { --edge: linear-gradient(135deg, #f2c08b, #bd7435 42%, #ffd2a5 62%, #8f5427); }
+
+  .card-frame:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 22px 54px var(--shadow);
+  }
+
+  .top-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    display: block;
+    padding: 0;
+    color: var(--caption);
+    background: var(--empty);
+    cursor: pointer;
+    backdrop-filter: blur(18px);
+  }
+
+  .top-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+      linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.03)),
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 18px);
+    opacity: 0.82;
+    transition: opacity 0.28s ease;
+  }
+
+  .top-card.has-image::before { opacity: 0; }
+
+  .empty-hint {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    font-size: clamp(0.88rem, 2vw, 1rem);
+    letter-spacing: 0;
+    pointer-events: none;
+  }
+
+  .top-card.has-image .empty-hint { display: none; }
+
+  .card-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    opacity: 0;
+    transform: scale(1.012);
+    transition: opacity 0.42s ease, transform 0.55s ease, filter 0.55s ease;
+  }
+
+  .top-card.has-image .card-image { opacity: 1; }
+  .card-frame:hover .card-image { transform: scale(1.035); filter: saturate(1.03) brightness(1.03); }
+
+  .rank-label {
+    position: absolute;
+    z-index: 4;
+    top: 12px;
+    left: 12px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: clamp(0.92rem, 1.9vw, 1.18rem);
+    font-weight: 900;
+    letter-spacing: 0;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+  }
+
+  body[data-theme="light"] .top-card:not(.has-image) .rank-label {
+    color: rgba(16, 43, 82, 0.72);
+    text-shadow: none;
+  }
+
+  body .rank-label.rank-1 { color: #ffe27a; text-shadow: 0 2px 12px rgba(96, 61, 0, 0.5); }
+  body .rank-label.rank-2 { color: #eef2f8; text-shadow: 0 2px 12px rgba(54, 62, 78, 0.46); }
+  body .rank-label.rank-3 { color: #e7a76a; text-shadow: 0 2px 12px rgba(88, 45, 10, 0.5); }
+
+  .caption-mask {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    min-height: 42%;
+    padding: 18% clamp(18px, 3vw, 28px) clamp(18px, 3vw, 28px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    text-align: right;
+    pointer-events: none;
+    background:
+      linear-gradient(to top, rgba(255,255,255,0.92), rgba(255,255,255,0.56) 54%, rgba(255,255,255,0.12) 78%, rgba(255,255,255,0));
+  }
+
+  .card-frame:not(.has-text) .caption-mask { display: none; }
+
+  body[data-theme="dark"] .caption-mask {
+    background:
+      linear-gradient(to top, rgba(20, 16, 28, 0.92), rgba(40, 34, 52, 0.62) 54%, rgba(40, 34, 52, 0.16) 78%, rgba(40, 34, 52, 0));
+  }
+
+  .source-text {
+    max-width: 82%;
+    color: var(--caption-soft);
+    font-size: clamp(0.76rem, 1.8vw, 0.95rem);
+    font-style: italic;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .name-text {
+    max-width: 82%;
+    margin-top: 4px;
+    color: var(--caption);
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: clamp(1.04rem, 2.7vw, 1.55rem);
+    font-weight: 800;
+    line-height: 1.16;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .editor-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    background: rgba(0, 0, 0, 0.18);
+  }
+
+  .editor-backdrop.show { display: block; }
+
+  .editor {
+    position: fixed;
+    z-index: 41;
+    width: min(320px, calc(100vw - 32px));
+    display: none;
+    padding: 20px 22px 18px;
+    border-radius: 14px;
+    background: #fff;
+    color: #17213a;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+  }
+
+  .editor.show { display: block; }
+
+  .editor-title {
+    margin: 0 0 16px;
+    font-size: 0.92rem;
+    color: rgba(23, 33, 58, 0.58);
+  }
+
+  .editor input {
+    display: block;
+    width: 100%;
+    margin: 0 0 14px;
+    padding: 9px 0 8px;
+    border: 0;
+    border-bottom: 2px solid var(--line);
+    outline: none;
+    color: #17213a;
+    background: transparent;
+  }
+
+  .editor-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .mini-btn {
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 13px;
+    cursor: pointer;
+    color: #17213a;
+    background: #eef7f2;
+  }
+
+  .mini-btn.primary {
+    background: #9fdbc3;
+    font-weight: 700;
+  }
+
+  .footer {
+    padding: 34px 0 8px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 60;
+    transform: translateX(-50%) translateY(14px);
+    opacity: 0;
+    pointer-events: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(23, 33, 58, 0.92);
+    color: #fff;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .export-stage {
+    position: fixed;
+    left: -99999px;
+    top: 0;
+    width: 1080px;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .export-canvas {
+    background:
+      radial-gradient(circle at 16% 10%, rgba(255, 199, 224, 0.22), transparent 32%),
+      radial-gradient(circle at 84% 14%, rgba(159, 219, 195, 0.16), transparent 30%),
+      linear-gradient(145deg, var(--bg), var(--bg-soft));
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  }
+
+  .export-top3 {
+    width: 1080px;
+    height: 1920px;
+    padding: 78px 54px 98px;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 34px;
+  }
+
+  .export-heading {
+    font-size: 56px;
+    font-weight: 800;
+  }
+
+  .podium {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    align-items: end;
+    gap: 22px 22px;
+  }
+
+  .podium .card-frame { width: 100%; }
+  .podium .place-1 {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 54%;
+    justify-self: center;
+    transform: translateY(-18px);
+  }
+  .podium .place-2 {
+    grid-column: 1;
+    grid-row: 2;
+    width: 94%;
+    justify-self: end;
+    transform: translateY(-4px);
+  }
+  .podium .place-3 {
+    grid-column: 2;
+    grid-row: 2;
+    width: 94%;
+    justify-self: start;
+    transform: translateY(46px);
+  }
+
+  .export-top10 {
+    width: 900px;
+    padding: 64px 74px 78px;
+  }
+
+  .export-list {
+    display: grid;
+    gap: 22px;
+    margin-top: 26px;
+  }
+
+  .export-list .card-frame:nth-child(1) { grid-column: auto; }
+
+  @media (max-width: 760px) {
+    .page { padding-top: 28px; }
+    .header { padding-right: 52px; }
+    .rank-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card-frame:nth-child(1) { grid-column: auto; }
+    .toolbar { display: grid; grid-template-columns: 1fr 1fr; }
+    .export-btn { padding: 10px 12px; }
+    .caption-mask { min-height: 46%; }
+  }
+
+  @media (max-width: 420px) {
+    .theme-toggle { top: 12px; right: 12px; width: 40px; height: 40px; }
+    .rank-grid { grid-template-columns: 1fr; }
+    .toolbar { grid-template-columns: 1fr; }
+    .header p { max-width: 15rem; }
+  }
+</style>
+</head>
+<body data-theme="dark">
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">☾</button>
+
+<main class="page">
+  <header class="header">
+    <h1>我的二次元女角色 TOP10</h1>
+    <p>轻轻放进十张心动瞬间，名字留在画面最柔软的地方。</p>
+  </header>
+
+  <div class="toolbar">
+    <button class="export-btn" type="button" id="exportTop3">导出我的TOP3</button>
+    <button class="export-btn" type="button" id="exportTop10">导出我的TOP10</button>
+  </div>
+
+  <section class="rank-grid" id="rankGrid" aria-label="TOP10 榜单"></section>
+
+  <footer class="footer">愿每一次重逢，都像新番片尾曲后悄悄亮起的星光。</footer>
+</main>
+
+<input id="fileInput" type="file" accept="image/*" hidden>
+
+<div class="editor-backdrop" id="editorBackdrop"></div>
+<form class="editor" id="editor">
+  <p class="editor-title" id="editorTitle">编辑 TOP 01</p>
+  <input id="sourceInput" autocomplete="off" placeholder="作品名">
+  <input id="nameInput" autocomplete="off" placeholder="角色姓名">
+  <div class="editor-actions">
+    <button class="mini-btn" type="button" id="editorCancel">取消</button>
+    <button class="mini-btn primary" type="submit">保存</button>
+  </div>
+</form>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'anime-top10-v6';
+const THEME_KEY = 'anime-top10-theme';
+const OLD_KEYS = ['anime-top10-v5', 'anime-top10-v4', 'anime-top10-v3'];
+const TOP_BORDERS = [
+  'linear-gradient(135deg, #fff4aa, #f5b728 38%, #ffe9a6 62%, #c98212)',
+  'linear-gradient(135deg, #ffffff, #aeb6c4 42%, #f6f7f9 64%, #7e8798)',
+  'linear-gradient(135deg, #f2c08b, #bd7435 42%, #ffd2a5 62%, #8f5427)',
+];
+
+let cardData = [];
+let activeUploadIndex = null;
+let activeEditorIndex = null;
+let clickTimer = null;
+
+const grid = document.getElementById('rankGrid');
+const fileInput = document.getElementById('fileInput');
+const editor = document.getElementById('editor');
+const editorBackdrop = document.getElementById('editorBackdrop');
+const sourceInput = document.getElementById('sourceInput');
+const nameInput = document.getElementById('nameInput');
+const toast = document.getElementById('toast');
+
+function defaultCard() {
+  return { name: '', source: '', image: null, accentColor: '' };
+}
+
+function normalizeCard(raw) {
+  const item = raw || {};
+  return {
+    name: item.name || '',
+    source: item.source || '',
+    image: item.image || null,
+    accentColor: item.accentColor || '',
+  };
+}
+
+function initData() {
+  const current = localStorage.getItem(STORAGE_KEY);
+  if (current) {
+    try {
+      const parsed = JSON.parse(current);
+      cardData = Array.from({ length: 10 }, (_, i) => normalizeCard(parsed[i]));
+      return;
+    } catch (err) {}
+  }
+
+  for (const key of OLD_KEYS) {
+    const saved = localStorage.getItem(key);
+    if (!saved) continue;
+    try {
+      const parsed = JSON.parse(saved);
+      cardData = Array.from({ length: 10 }, (_, i) => normalizeCard(parsed[i]));
+      saveData();
+      return;
+    } catch (err) {}
+  }
+
+  cardData = Array.from({ length: 10 }, defaultCard);
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cardData));
+  } catch (err) {
+    showToast('图片太大，浏览器存储空间不够了');
+  }
+}
+
+function initTheme() {
+  const saved = localStorage.getItem(THEME_KEY);
+  setTheme(saved === 'light' ? 'light' : 'dark');
+}
+
+function setTheme(theme) {
+  document.body.dataset.theme = theme;
+  document.getElementById('themeToggle').textContent = theme === 'light' ? '☀' : '☾';
+  localStorage.setItem(THEME_KEY, theme);
+}
+
+function toggleTheme() {
+  setTheme(document.body.dataset.theme === 'light' ? 'dark' : 'light');
+}
+
+function escapeHTML(value) {
+  const div = document.createElement('div');
+  div.textContent = value || '';
+  return div.innerHTML;
+}
+
+function formatSource(value) {
+  const text = (value || '').trim();
+  if (!text) return '';
+  return /^《.*》$/.test(text) ? text : `《${text}》`;
+}
+
+function getBorder(index, card) {
+  if (index < 3) return TOP_BORDERS[index];
+  const color = card.accentColor || 'rgba(255,255,255,0.28)';
+  return `linear-gradient(135deg, ${color}, rgba(255,255,255,0.72))`;
+}
+
+function renderAll() {
+  grid.innerHTML = cardData.map((card, index) => cardHTML(card, index)).join('');
+}
+
+function cardHTML(card, index) {
+  const hasImage = Boolean(card.image);
+  const hasText = Boolean(card.name || card.source);
+  const rank = String(index + 1).padStart(2, '0');
+  return `
+    <div class="card-frame ${hasText ? 'has-text' : ''}" data-index="${index}" style="--edge:${getBorder(index, card)}">
+      <button class="top-card ${hasImage ? 'has-image' : ''}" type="button" data-index="${index}" aria-label="TOP ${rank}">
+        ${hasImage ? `<img class="card-image" src="${card.image}" alt="" draggable="false">` : ''}
+        <span class="rank-label rank-${index + 1}">TOP ${rank}</span>
+        <span class="empty-hint">点击放入照片</span>
+        <span class="caption-mask">
+          <span class="source-text">${escapeHTML(formatSource(card.source))}</span>
+          <span class="name-text">${escapeHTML(card.name)}</span>
+        </span>
+      </button>
+    </div>`;
+}
+
+function openUpload(index) {
+  activeUploadIndex = index;
+  fileInput.value = '';
+  fileInput.click();
+}
+
+function readImageFile(file, index) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    cardData[index].image = reader.result;
+    cardData[index].accentColor = '';
+    saveData();
+    renderAll();
+    extractAccentColor(reader.result).then(color => {
+      if (color) {
+        cardData[index].accentColor = color;
+        saveData();
+        renderAll();
+      }
+    });
+  };
+  reader.onerror = () => showToast('图片读取失败');
+  reader.readAsDataURL(file);
+}
+
+function extractAccentColor(src) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const size = 48;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, size, size);
+      const data = ctx.getImageData(0, 0, size, size).data;
+      let r = 0, g = 0, b = 0, count = 0;
+      for (let i = 0; i < data.length; i += 16) {
+        const alpha = data[i + 3];
+        if (alpha < 120) continue;
+        const rr = data[i], gg = data[i + 1], bb = data[i + 2];
+        const max = Math.max(rr, gg, bb);
+        const min = Math.min(rr, gg, bb);
+        if (max < 36 || max - min < 18) continue;
+        r += rr; g += gg; b += bb; count++;
+      }
+      if (!count) {
+        resolve('#9fdbc3');
+        return;
+      }
+      r = Math.round(r / count);
+      g = Math.round(g / count);
+      b = Math.round(b / count);
+      resolve(complementToReadable(r, g, b));
+    };
+    img.onerror = () => resolve('#9fdbc3');
+    img.src = src;
+  });
+}
+
+function complementToReadable(r, g, b) {
+  let cr = 255 - r;
+  let cg = 255 - g;
+  let cb = 255 - b;
+  const luminance = (0.2126 * cr + 0.7152 * cg + 0.0722 * cb) / 255;
+  if (luminance > 0.72) {
+    cr = Math.round(cr * 0.72);
+    cg = Math.round(cg * 0.72);
+    cb = Math.round(cb * 0.72);
+  } else if (luminance < 0.34) {
+    cr = Math.round(cr + (255 - cr) * 0.36);
+    cg = Math.round(cg + (255 - cg) * 0.36);
+    cb = Math.round(cb + (255 - cb) * 0.36);
+  }
+  return rgbToHex(cr, cg, cb);
+}
+
+function rgbToHex(r, g, b) {
+  return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+function openEditor(index, x, y) {
+  activeEditorIndex = index;
+  const card = cardData[index];
+  document.getElementById('editorTitle').textContent = `编辑 TOP ${String(index + 1).padStart(2, '0')}`;
+  sourceInput.value = card.source || '';
+  nameInput.value = card.name || '';
+
+  editorBackdrop.classList.add('show');
+  editor.classList.add('show');
+  const rect = editor.getBoundingClientRect();
+  const left = Math.min(Math.max(16, x), window.innerWidth - rect.width - 16);
+  const top = Math.min(Math.max(16, y), window.innerHeight - rect.height - 16);
+  editor.style.left = left + 'px';
+  editor.style.top = top + 'px';
+  setTimeout(() => sourceInput.focus(), 0);
+}
+
+function closeEditor() {
+  activeEditorIndex = null;
+  editor.classList.remove('show');
+  editorBackdrop.classList.remove('show');
+}
+
+function saveEditor() {
+  if (activeEditorIndex === null) return;
+  cardData[activeEditorIndex].source = sourceInput.value.trim().replace(/^《|》$/g, '');
+  cardData[activeEditorIndex].name = nameInput.value.trim();
+  saveData();
+  renderAll();
+  closeEditor();
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+function setupEvents() {
+  document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+  document.getElementById('exportTop3').addEventListener('click', () => exportImage('top3'));
+  document.getElementById('exportTop10').addEventListener('click', () => exportImage('top10'));
+  document.getElementById('editorCancel').addEventListener('click', closeEditor);
+  editorBackdrop.addEventListener('click', closeEditor);
+  editor.addEventListener('submit', event => {
+    event.preventDefault();
+    saveEditor();
+  });
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (file && activeUploadIndex !== null) readImageFile(file, activeUploadIndex);
+    activeUploadIndex = null;
+  });
+
+  grid.addEventListener('click', event => {
+    const card = event.target.closest('.top-card');
+    if (!card) return;
+    const index = Number(card.dataset.index);
+    clearTimeout(clickTimer);
+    clickTimer = setTimeout(() => openUpload(index), 220);
+  });
+
+  grid.addEventListener('dblclick', event => {
+    const card = event.target.closest('.top-card');
+    if (!card) return;
+    event.preventDefault();
+    clearTimeout(clickTimer);
+    const index = Number(card.dataset.index);
+    const rect = card.getBoundingClientRect();
+    openEditor(index, rect.left + rect.width / 2 - 150, rect.top + rect.height / 2 - 120);
+  });
+
+  grid.addEventListener('contextmenu', event => {
+    const card = event.target.closest('.top-card');
+    if (!card) return;
+    event.preventDefault();
+    clearTimeout(clickTimer);
+    openEditor(Number(card.dataset.index), event.clientX, event.clientY);
+  });
+}
+
+async function exportImage(mode) {
+  if (typeof html2canvas === 'undefined') {
+    showToast('导出组件还没加载完成');
+    return;
+  }
+  showToast(mode === 'top3' ? '正在生成TOP3图片...' : '正在生成TOP10长图...');
+  const node = buildExportNode(mode);
+  document.body.appendChild(node);
+  await waitForImages(node);
+  const canvas = await html2canvas(node.firstElementChild, {
+    backgroundColor: null,
+    scale: 2,
+    useCORS: true,
+  });
+  downloadCanvas(canvas, mode === 'top3' ? '我的TOP3.png' : '我的TOP10.png');
+  node.remove();
+  showToast('PNG已导出');
+}
+
+function buildExportNode(mode) {
+  const stage = document.createElement('div');
+  stage.className = 'export-stage';
+  stage.dataset.theme = document.body.dataset.theme;
+  if (mode === 'top3') {
+    stage.innerHTML = `
+      <div class="export-canvas export-top3">
+        <div class="export-heading">我的二次元 TOP3</div>
+        <div class="podium">
+          ${exportCardHTML(1, 'place-2')}
+          ${exportCardHTML(0, 'place-1')}
+          ${exportCardHTML(2, 'place-3')}
+        </div>
+      </div>`;
+  } else {
+    stage.innerHTML = `
+      <div class="export-canvas export-top10">
+        <div class="export-heading">我的二次元 TOP10</div>
+        <div class="export-list">
+          ${cardData.map((_, index) => exportCardHTML(index, '')).join('')}
+        </div>
+      </div>`;
+  }
+  return stage;
+}
+
+function exportCardHTML(index, extraClass) {
+  const card = cardData[index] || defaultCard();
+  const hasImage = Boolean(card.image);
+  const hasText = Boolean(card.name || card.source);
+  const rank = String(index + 1).padStart(2, '0');
+  return `
+    <div class="card-frame ${extraClass} ${hasText ? 'has-text' : ''}" style="--edge:${getBorder(index, card)}">
+      <div class="top-card ${hasImage ? 'has-image' : ''}">
+        ${hasImage ? `<img class="card-image" src="${card.image}" alt="" draggable="false">` : ''}
+        <span class="rank-label rank-${index + 1}">TOP ${rank}</span>
+        <span class="empty-hint">未上传照片</span>
+        <span class="caption-mask">
+          <span class="source-text">${escapeHTML(formatSource(card.source))}</span>
+          <span class="name-text">${escapeHTML(card.name)}</span>
+        </span>
+      </div>
+    </div>`;
+}
+
+function waitForImages(root) {
+  const images = Array.from(root.querySelectorAll('img'));
+  return Promise.all(images.map(img => {
+    if (img.complete) return Promise.resolve();
+    return new Promise(resolve => {
+      img.onload = resolve;
+      img.onerror = resolve;
+    });
+  }));
+}
+
+function downloadCanvas(canvas, filename) {
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+initData();
+initTheme();
+renderAll();
+setupEvents();
+</script>
+</body>
+</html>
